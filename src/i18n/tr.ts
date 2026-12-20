@@ -70,6 +70,10 @@ export const tr = {
     backups: 'Veritabanı ve dosyaların tam yedekleri.'
   },
   common: {
+    filter: 'Filtre',
+    filterApply: 'Uygula',
+    filterClear: 'Temizle',
+    filterHint: "Alan adları listedeki gibi, ör. createdAt ge '2026-01-01'. İşleçler: eq, ne, gt, ge, lt, le, contains, startswith, endswith, in, and, or, not, parantez; metin tek tırnak içinde.",
     filterPage: 'Bu sayfada süz…',
     total: '{{count}} kayıt',
     show: 'Göster',

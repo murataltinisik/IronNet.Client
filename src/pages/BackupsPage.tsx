@@ -18,7 +18,7 @@ const statusColor = (s: BackupStatusType | null) => (s === BackupStatusType.Comp
 /** BackupsController: list, create (waits until the archive is written), download. */
 export function BackupsPage() {
   const t = useT()
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['fileName'] })
   const list = useGetBackupsQuery(paging.args)
   const [create, createState] = useCreateBackupMutation()
   const [download, downloadState] = useDownloadBackupMutation()
@@ -42,15 +42,13 @@ export function BackupsPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'fileName', title: t('backups.file'), render: (b) => <span className="font-mono text-xs">{b.fileName ?? '—'}</span> },
-          { key: 'fileSize', title: t('backups.size'), render: (b) => formatBytes(b.fileSize) },
-          { key: 'fileType', title: t('backups.type'), render: (b) => (b.fileType == null ? '—' : BackupFileType[b.fileType]) },
-          { key: 'status', title: t('fields.status'), render: (b) => <Badge size="sm" variant="soft" color={statusColor(b.status)}>{b.status == null ? '—' : BackupStatusType[b.status]}</Badge> },
-          { key: 'processTime', title: t('backups.duration'), render: (b) => (b.processTime == null ? '—' : `${(b.processTime / 1000).toFixed(1)} s`) },
+          { key: 'fileName', sort: 'fileName', title: t('backups.file'), render: (b) => <span className="font-mono text-xs">{b.fileName ?? '—'}</span> },
+          { key: 'fileSize', sort: 'fileSize', title: t('backups.size'), render: (b) => formatBytes(b.fileSize) },
+          { key: 'fileType', sort: 'fileType', title: t('backups.type'), render: (b) => (b.fileType == null ? '—' : BackupFileType[b.fileType]) },
+          { key: 'status', sort: 'status', title: t('fields.status'), render: (b) => <Badge size="sm" variant="soft" color={statusColor(b.status)}>{b.status == null ? '—' : BackupStatusType[b.status]}</Badge> },
+          { key: 'processTime', sort: 'processTime', title: t('backups.duration'), render: (b) => (b.processTime == null ? '—' : `${(b.processTime / 1000).toFixed(1)} s`) },
           { key: 'user', title: t('fields.user'), render: (b) => [b.userName, b.userSurname].filter(Boolean).join(' ') || '—' },
           {
             key: 'actions',

@@ -21,8 +21,8 @@ export function SettingsPage() {
   const t = useT()
   const canAll = useCan({ roles: ROLES.SA, permission: 'UserSettings.List' })
   const [tab, setTab] = useState<'mine' | 'all'>('mine')
-  const mine = usePaging()
-  const all = usePaging()
+  const mine = usePaging(20, { search: ['value'] })
+  const all = usePaging(20, { search: ['value'] })
   const myList = useGetMySettingsQuery(mine.args, { skip: tab !== 'mine' })
   const allList = useGetUserSettingsQuery(all.args, { skip: tab !== 'all' })
   const [create, createState] = useCreateUserSettingMutation()
@@ -30,9 +30,9 @@ export function SettingsPage() {
   const [adding, setAdding] = useState(false)
 
   const columns: Column<UserSettingItem>[] = [
-    { key: 'key', title: t('fields.key'), render: (r) => <span className="font-mono text-sm">{UserSettingKeyType[r.key] ?? r.key}</span> },
-    { key: 'value', title: t('fields.value') },
-    { key: 'createdAt', title: t('fields.createdAt'), render: (r) => formatDate(r.createdAt) }
+    { key: 'key', sort: 'key', title: t('fields.key'), render: (r) => <span className="font-mono text-sm">{UserSettingKeyType[r.key] ?? r.key}</span> },
+    { key: 'value', sort: 'value', title: t('fields.value') },
+    { key: 'createdAt', sort: 'createdAt', title: t('fields.createdAt'), render: (r) => formatDate(r.createdAt) }
   ]
 
   const mineTable = (
@@ -40,9 +40,7 @@ export function SettingsPage() {
           data={myList.data}
           loading={myList.isFetching}
           error={myList.error}
-          page={mine.page}
-          size={mine.size}
-          onPage={mine.setPage}
+          {...mine.table}
           columns={[
             ...columns,
             {
@@ -63,9 +61,7 @@ export function SettingsPage() {
           data={allList.data}
           loading={allList.isFetching}
           error={allList.error}
-          page={all.page}
-          size={all.size}
-          onPage={all.setPage}
+          {...all.table}
           columns={[{ key: 'userId', title: t('fields.user'), render: (r) => <span className="font-mono text-xs">{r.userId}</span> }, ...columns]}
         />
   )

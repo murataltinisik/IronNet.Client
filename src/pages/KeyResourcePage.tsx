@@ -35,7 +35,7 @@ export interface KeyResource {
  */
 export function KeyResourcePage(r: KeyResource) {
   const t = useT()
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['key', 'description'] })
   const list = r.useList(paging.args)
   const [create, createState] = r.useCreate()
   const [update, updateState] = r.useUpdate()
@@ -69,13 +69,11 @@ export function KeyResourcePage(r: KeyResource) {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'key', title: t('fields.key'), render: (row) => <span className="font-mono text-sm">{row.key}</span> },
-          { key: 'description', title: t('fields.description') },
-          { key: 'createdAt', title: t('fields.createdAt'), render: (row) => formatDate(row.createdAt) },
+          { key: 'key', sort: 'key', title: t('fields.key'), render: (row) => <span className="font-mono text-sm">{row.key}</span> },
+          { key: 'description', sort: 'description', title: t('fields.description') },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.createdAt'), render: (row) => formatDate(row.createdAt) },
           {
             key: 'actions',
             title: '',

@@ -73,6 +73,10 @@ export const en: typeof tr = {
     backups: 'Full backups of the database and the files.'
   },
   common: {
+    filter: 'Filter',
+    filterApply: 'Apply',
+    filterClear: 'Clear',
+    filterHint: "Field names as in the list, e.g. createdAt ge '2026-01-01'. Operators: eq, ne, gt, ge, lt, le, contains, startswith, endswith, in, and, or, not, parentheses; text in single quotes.",
     filterPage: 'Filter this page…',
     total: '{{count}} records',
     show: 'Show',

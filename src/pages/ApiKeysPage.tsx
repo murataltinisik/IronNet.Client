@@ -16,7 +16,7 @@ import { useT } from '../i18n'
 /** ApiKeysController: list, create (secret shown once), enable/disable, regenerate with an e-mailed code. */
 export function ApiKeysPage() {
   const t = useT()
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['name'] })
   const list = useGetApiKeysQuery(paging.args)
   const [create, createState] = useCreateApiKeyMutation()
   const [setStatus] = useUpdateApiKeyStatusMutation()
@@ -53,11 +53,9 @@ export function ApiKeysPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'name', title: t('fields.name'), render: (k) => <span className="font-medium">{k.name}</span> },
+          { key: 'name', sort: 'name', title: t('fields.name'), render: (k) => <span className="font-medium">{k.name}</span> },
           {
             key: 'isActive',
             title: t('fields.status'),
@@ -70,9 +68,9 @@ export function ApiKeysPage() {
                 </Badge>
               )
           },
-          { key: 'expiresAt', title: t('fields.expiresAt'), render: (k) => formatDate(k.expiresAt) },
-          { key: 'lastUsedAt', title: t('apiKeys.lastUsed'), render: (k) => formatDate(k.lastUsedAt) },
-          { key: 'createdAt', title: t('fields.createdAt'), render: (k) => formatDate(k.createdAt) },
+          { key: 'expiresAt', sort: 'expiresAt', title: t('fields.expiresAt'), render: (k) => formatDate(k.expiresAt) },
+          { key: 'lastUsedAt', sort: 'lastUsedAt', title: t('apiKeys.lastUsed'), render: (k) => formatDate(k.lastUsedAt) },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.createdAt'), render: (k) => formatDate(k.createdAt) },
           {
             key: 'actions',
             title: '',

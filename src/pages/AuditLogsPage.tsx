@@ -24,7 +24,7 @@ const pretty = (json: string | null) => {
 export function AuditLogsPage() {
   const t = useT()
   const [userId, setUserId] = useState('')
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['action', 'entityName', 'commandName', 'ipAddress'] })
   const list = useGetAuditLogsQuery({ ...paging.args, userId: userId || undefined })
   const [exportLogs, exportState] = useExportAuditLogsMutation()
   const [shown, setShown] = useState<AuditLogItem | null>(null)
@@ -48,15 +48,13 @@ export function AuditLogsPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'createdAt', title: t('fields.date'), render: (r) => formatDate(r.createdAt) },
-          { key: 'action', title: t('auditLogs.action'), render: (r) => <Badge size="sm" variant="soft">{r.action}</Badge> },
-          { key: 'entityName', title: t('auditLogs.entity'), render: (r) => <span className="font-mono text-xs">{r.entityName}</span> },
-          { key: 'commandName', title: t('auditLogs.command'), render: (r) => <span className="font-mono text-xs">{r.commandName}</span> },
-          { key: 'ipAddress', title: t('fields.ip') },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.date'), render: (r) => formatDate(r.createdAt) },
+          { key: 'action', sort: 'action', title: t('auditLogs.action'), render: (r) => <Badge size="sm" variant="soft">{r.action}</Badge> },
+          { key: 'entityName', sort: 'entityName', title: t('auditLogs.entity'), render: (r) => <span className="font-mono text-xs">{r.entityName}</span> },
+          { key: 'commandName', sort: 'commandName', title: t('auditLogs.command'), render: (r) => <span className="font-mono text-xs">{r.commandName}</span> },
+          { key: 'ipAddress', sort: 'ipAddress', title: t('fields.ip') },
           {
             key: 'detail',
             title: '',

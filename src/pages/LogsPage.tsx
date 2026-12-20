@@ -17,7 +17,7 @@ const levelColor = (l: number) => (l >= 4 ? 'danger' : l === 3 ? 'warning' : l =
 /** LogsController: application log entries with their request details; export. */
 export function LogsPage() {
   const t = useT()
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['message', 'requestPath', 'ipAddress'] })
   const list = useGetLogsQuery(paging.args)
   const [exportLogs, exportState] = useExportLogsMutation()
   const [shown, setShown] = useState<LogItem | null>(null)
@@ -36,13 +36,11 @@ export function LogsPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'createdAt', title: t('fields.date'), render: (r) => formatDate(r.createdAt) },
-          { key: 'level', title: t('logs.level'), render: (r) => <Badge size="sm" variant="soft" color={levelColor(r.level)}>{LEVELS[r.level] ?? r.level}</Badge> },
-          { key: 'request', title: t('logs.request'), render: (r) => <span className="font-mono text-xs">{r.requestMethod} {r.requestPath} {r.responseStatusCode ? `→ ${r.responseStatusCode}` : ''}</span> },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.date'), render: (r) => formatDate(r.createdAt) },
+          { key: 'level', sort: 'level', title: t('logs.level'), render: (r) => <Badge size="sm" variant="soft" color={levelColor(r.level)}>{LEVELS[r.level] ?? r.level}</Badge> },
+          { key: 'request', sort: 'requestPath', title: t('logs.request'), render: (r) => <span className="font-mono text-xs">{r.requestMethod} {r.requestPath} {r.responseStatusCode ? `→ ${r.responseStatusCode}` : ''}</span> },
           { key: 'message', title: t('logs.message'), render: (r) => <span className="line-clamp-1 max-w-md">{r.message}</span> },
           {
             key: 'detail',

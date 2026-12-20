@@ -1,17 +1,18 @@
 import { api } from '../api'
+import { listQuery } from '../list'
 import type { Guid, KeyItem, KeyRequest, KeyUpdateRequest, PageArgs, Paginate, Restored, UserPermissionAssignment, UserRoleAssignment } from '../types'
 
 // RolesController, PermissionsController, UserRolesController, UserPermissionsController.
 export const accessApi = api.injectEndpoints({
   endpoints: (b) => ({
-    getRoles: b.query<Paginate<KeyItem>, PageArgs>({ query: ({ page, size }) => `/roles/page/${page}/size/${size}`, providesTags: ['Role'] }),
+    getRoles: b.query<Paginate<KeyItem>, PageArgs>({ query: (args) => listQuery('/roles', args), providesTags: ['Role'] }),
     getRoleLookup: b.query<KeyItem[], void>({ query: () => '/roles/lookup', providesTags: ['Role'] }),
     createRole: b.mutation<KeyItem, KeyRequest>({ query: (body) => ({ url: '/roles', method: 'POST', body }), invalidatesTags: ['Role'] }),
     updateRole: b.mutation<KeyItem, KeyUpdateRequest>({ query: ({ id, ...body }) => ({ url: `/roles/${id}`, method: 'PUT', body }), invalidatesTags: ['Role'] }),
     deleteRole: b.mutation<void, Guid>({ query: (id) => ({ url: `/roles/${id}`, method: 'DELETE' }), invalidatesTags: ['Role'] }),
     restoreRole: b.mutation<Restored, Guid>({ query: (id) => ({ url: `/roles/${id}/restore`, method: 'PATCH' }), invalidatesTags: ['Role'] }),
 
-    getPermissions: b.query<Paginate<KeyItem>, PageArgs>({ query: ({ page, size }) => `/permissions/page/${page}/size/${size}`, providesTags: ['Permission'] }),
+    getPermissions: b.query<Paginate<KeyItem>, PageArgs>({ query: (args) => listQuery('/permissions', args), providesTags: ['Permission'] }),
     getPermissionLookup: b.query<KeyItem[], void>({ query: () => '/permissions/lookup', providesTags: ['Permission'] }),
     createPermission: b.mutation<KeyItem, KeyRequest>({ query: (body) => ({ url: '/permissions', method: 'POST', body }), invalidatesTags: ['Permission'] }),
     updatePermission: b.mutation<KeyItem, KeyUpdateRequest>({ query: ({ id, ...body }) => ({ url: `/permissions/${id}`, method: 'PUT', body }), invalidatesTags: ['Permission'] }),

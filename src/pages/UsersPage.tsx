@@ -24,7 +24,7 @@ import { useT } from '../i18n'
 /** UsersController: list, create, update, delete (+ restore from the toast), administrator password reset. */
 export function UsersPage() {
   const t = useT()
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['firstName', 'lastName', 'username', 'email'] })
   const list = useGetUsersQuery(paging.args)
   const [create, createState] = useCreateUserMutation()
   const [update, updateState] = useUpdateUserMutation()
@@ -56,13 +56,11 @@ export function UsersPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'name', title: t('fields.name'), render: (u) => <span className="font-medium">{fullName(u)}</span> },
-          { key: 'username', title: t('fields.username') },
-          { key: 'email', title: t('fields.email') },
+          { key: 'name', sort: 'firstName', title: t('fields.name'), render: (u) => <span className="font-medium">{fullName(u)}</span> },
+          { key: 'username', sort: 'username', title: t('fields.username') },
+          { key: 'email', sort: 'email', title: t('fields.email') },
           {
             key: 'status',
             title: t('fields.status'),
@@ -84,7 +82,7 @@ export function UsersPage() {
               </div>
             )
           },
-          { key: 'createdAt', title: t('fields.createdAt'), render: (u) => formatDate(u.createdAt) },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.createdAt'), render: (u) => formatDate(u.createdAt) },
           {
             key: 'actions',
             title: '',

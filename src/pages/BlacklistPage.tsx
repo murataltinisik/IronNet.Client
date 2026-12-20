@@ -16,7 +16,7 @@ import { useT } from '../i18n'
 /** BlackListIpsController: blocked addresses; add, remove (undo restores it). */
 export function BlacklistPage() {
   const t = useT()
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['ipAddress', 'reason'] })
   const list = useGetBlackListIpsQuery(paging.args)
   const [create, createState] = useCreateBlackListIpMutation()
   const [remove] = useDeleteBlackListIpMutation()
@@ -41,12 +41,10 @@ export function BlacklistPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'ipAddress', title: t('fields.ip'), render: (r) => <span className="font-mono">{r.ipAddress}</span> },
-          { key: 'reason', title: t('blacklist.reason'), render: (r) => r.reason ?? '—' },
+          { key: 'ipAddress', sort: 'ipAddress', title: t('fields.ip'), render: (r) => <span className="font-mono">{r.ipAddress}</span> },
+          { key: 'reason', sort: 'reason', title: t('blacklist.reason'), render: (r) => r.reason ?? '—' },
           {
             key: 'kind',
             title: t('fields.status'),
@@ -63,8 +61,8 @@ export function BlacklistPage() {
               </div>
             )
           },
-          { key: 'expiresAt', title: t('fields.expiresAt'), render: (r) => formatDate(r.expiresAt) },
-          { key: 'createdAt', title: t('fields.createdAt'), render: (r) => formatDate(r.createdAt) },
+          { key: 'expiresAt', sort: 'expiresAt', title: t('fields.expiresAt'), render: (r) => formatDate(r.expiresAt) },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.createdAt'), render: (r) => formatDate(r.createdAt) },
           {
             key: 'actions',
             title: '',

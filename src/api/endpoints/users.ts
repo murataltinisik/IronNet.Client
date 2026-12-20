@@ -1,10 +1,11 @@
 import { api } from '../api'
+import { listQuery } from '../list'
 import type { CreateUserRequest, Guid, MessageResponse, PageArgs, Paginate, UpdatePasswordRequest, UpdateUserRequest, UserItem, UserLookupItem } from '../types'
 
 // UsersController: administration and the signed-in user's own e-mail flows.
 export const usersApi = api.injectEndpoints({
   endpoints: (b) => ({
-    getUsers: b.query<Paginate<UserItem>, PageArgs>({ query: ({ page, size }) => `/users/page/${page}/size/${size}`, providesTags: ['User'] }),
+    getUsers: b.query<Paginate<UserItem>, PageArgs>({ query: (args) => listQuery('/users', args), providesTags: ['User'] }),
     getUserLookup: b.query<UserLookupItem[], void>({ query: () => '/users/lookup', providesTags: ['User'] }),
     createUser: b.mutation<UserItem, CreateUserRequest>({ query: (body) => ({ url: '/users', method: 'POST', body }), invalidatesTags: ['User'] }),
     updateUser: b.mutation<UserItem, UpdateUserRequest>({ query: ({ id, ...body }) => ({ url: `/users/${id}`, method: 'PUT', body }), invalidatesTags: ['User'] }),

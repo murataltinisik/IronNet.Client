@@ -17,6 +17,10 @@ export interface Paginate<T> {
 export interface PageArgs {
   page: number
   size: number
+  /** IronNet filter expression, e.g. `isActive eq true and email contains 'acme'`. */
+  filter?: string
+  /** Comma-separated fields, "-" for descending, e.g. `-createdAt`. */
+  sort?: string
 }
 
 /** The error body of the API (written by IronNet's exception middleware, so its keys are PascalCase). */

@@ -21,7 +21,7 @@ export function LoginHistoryPage() {
   const t = useT()
   const [userId, setUserId] = useState('')
   const [status, setStatus] = useState('')
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['identifier', 'ipAddress', 'browser', 'operatingSystem'] })
   const list = useGetLoginHistoriesQuery({ ...paging.args, userId: userId || undefined, status: status === '' ? undefined : (Number(status) as LoginStatusType) })
   const statuses = Object.entries(LoginStatusType).filter(([, v]) => typeof v === 'number') as [string, number][]
   return (
@@ -41,14 +41,12 @@ export function LoginHistoryPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'createdAt', title: t('fields.date'), render: (r) => formatDate(r.createdAt) },
-          { key: 'identifier', title: t('loginHistory.identifier') },
-          { key: 'status', title: t('fields.status'), render: (r) => <Badge size="sm" variant="soft" color={r.status === LoginStatusType.Success ? 'success' : 'danger'}>{LoginStatusType[r.status]}</Badge> },
-          { key: 'ipAddress', title: t('fields.ip') },
+          { key: 'createdAt', sort: 'createdAt', title: t('fields.date'), render: (r) => formatDate(r.createdAt) },
+          { key: 'identifier', sort: 'identifier', title: t('loginHistory.identifier') },
+          { key: 'status', sort: 'status', title: t('fields.status'), render: (r) => <Badge size="sm" variant="soft" color={r.status === LoginStatusType.Success ? 'success' : 'danger'}>{LoginStatusType[r.status]}</Badge> },
+          { key: 'ipAddress', sort: 'ipAddress', title: t('fields.ip') },
           { key: 'device', title: t('fields.device'), render: device }
         ]}
       />
@@ -120,7 +118,7 @@ export function SessionsPage() {
 export function VerificationCodesPage() {
   const t = useT()
   const [userId, setUserId] = useState('')
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['userName'] })
   const list = useGetVerificationCodesQuery({ ...paging.args, userId: userId || undefined })
   return (
     <>
@@ -134,14 +132,12 @@ export function VerificationCodesPage() {
         data={list.data}
         loading={list.isFetching}
         error={list.error}
-        page={paging.page}
-        size={paging.size}
-        onPage={paging.setPage}
+        {...paging.table}
         columns={[
-          { key: 'type', title: t('verificationCodes.type'), render: (r) => VerificationCodeType[r.type] ?? r.type },
-          { key: 'user', title: t('fields.user'), render: (r) => [r.userName, r.userSurname].filter(Boolean).join(' ') || '—' },
-          { key: 'isUsed', title: t('fields.status'), render: (r) => <Badge size="sm" variant="soft" color={r.isUsed ? 'default' : new Date(r.expiration) < new Date() ? 'warning' : 'success'}>{r.isUsed ? t('verificationCodes.used') : new Date(r.expiration) < new Date() ? t('verificationCodes.expired') : t('verificationCodes.valid')}</Badge> },
-          { key: 'expiration', title: t('fields.expiresAt'), render: (r) => formatDate(r.expiration) }
+          { key: 'type', sort: 'type', title: t('verificationCodes.type'), render: (r) => VerificationCodeType[r.type] ?? r.type },
+          { key: 'user', sort: 'userName', title: t('fields.user'), render: (r) => [r.userName, r.userSurname].filter(Boolean).join(' ') || '—' },
+          { key: 'isUsed', sort: 'isUsed', title: t('fields.status'), render: (r) => <Badge size="sm" variant="soft" color={r.isUsed ? 'default' : new Date(r.expiration) < new Date() ? 'warning' : 'success'}>{r.isUsed ? t('verificationCodes.used') : new Date(r.expiration) < new Date() ? t('verificationCodes.expired') : t('verificationCodes.valid')}</Badge> },
+          { key: 'expiration', sort: 'expiration', title: t('fields.expiresAt'), render: (r) => formatDate(r.expiration) }
         ]}
       />
     </>

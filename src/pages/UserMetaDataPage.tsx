@@ -19,7 +19,7 @@ import { useT } from '../i18n'
 export function UserMetaDataPage() {
   const t = useT()
   const [userId, setUserId] = useState('')
-  const paging = usePaging()
+  const paging = usePaging(20, { search: ['key', 'value'] })
   const list = useGetUserMetaDataQuery({ userId, ...paging.args }, { skip: !userId })
   const keys = useGetMetaDataKeyLookupQuery()
   const [create, createState] = useCreateUserMetaDataMutation()
@@ -62,13 +62,11 @@ export function UserMetaDataPage() {
           data={list.data}
           loading={list.isFetching}
           error={list.error}
-          page={paging.page}
-          size={paging.size}
-          onPage={paging.setPage}
+          {...paging.table}
           columns={[
-            { key: 'key', title: t('fields.key'), render: (r) => <span className="font-mono text-sm">{r.key}</span> },
-            { key: 'value', title: t('fields.value') },
-            { key: 'createdAt', title: t('fields.createdAt'), render: (r) => formatDate(r.createdAt) },
+            { key: 'key', sort: 'key', title: t('fields.key'), render: (r) => <span className="font-mono text-sm">{r.key}</span> },
+            { key: 'value', sort: 'value', title: t('fields.value') },
+            { key: 'createdAt', sort: 'createdAt', title: t('fields.createdAt'), render: (r) => formatDate(r.createdAt) },
             {
               key: 'actions',
               title: '',
