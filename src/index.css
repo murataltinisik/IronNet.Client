@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* A quiet canvas with two soft washes of colour (mint at the top left, sky at the top right) behind the cards. */
+body {
+  @apply bg-[#f2f4f3] font-sans text-ink-800 antialiased dark:bg-[#0a0c10] dark:text-ink-100;
+  font-feature-settings: 'cv11', 'ss01';
+  background-image:
+    radial-gradient(52rem 26rem at -10% -10%, rgb(20 184 134 / 0.10), transparent 60%),
+    radial-gradient(44rem 24rem at 110% -5%, rgb(56 189 248 / 0.10), transparent 60%);
+  background-attachment: fixed;
+}
+
+:root.dark body {
+  background-image:
+    radial-gradient(52rem 26rem at -10% -10%, rgb(20 184 134 / 0.10), transparent 60%),
+    radial-gradient(44rem 24rem at 110% -5%, rgb(56 189 248 / 0.07), transparent 60%);
+}
+
+@layer components {
+  /* The card every page is built from: white and borderless on the light canvas, a lifted pane on the dark one. */
+  .surface {
+    @apply rounded-[22px] bg-white shadow-card ring-1 ring-ink-950/[0.04] dark:bg-white/[0.04] dark:shadow-none dark:ring-white/[0.07];
+  }
+  /* The page itself sits on the canvas; the class stays for pages that used it. */
+  .pane {
+    @apply bg-transparent;
+  }
+  .muted {
+    @apply text-ink-500 dark:text-ink-400;
+  }
+  .kbd {
+    @apply rounded-md border border-ink-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-ink-500 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-ink-400;
+  }
+  /* Round white buttons of the header and cards. */
+  .icon-btn {
+    @apply grid h-10 w-10 place-items-center rounded-full bg-white text-ink-600 shadow-sm ring-1 ring-ink-950/[0.05] transition-colors hover:text-ink-950 hover:ring-ink-950/10 dark:bg-white/[0.06] dark:text-ink-300 dark:ring-white/10 dark:hover:text-white;
+  }
+  /* A small rounded label: a trend, a state, a count. */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums;
+  }
+  .chip-up {
+    @apply bg-mint-50 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300;
+  }
+  .chip-down {
+    @apply bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300;
+  }
+  .chip-flat {
+    @apply bg-ink-100 text-ink-600 dark:bg-white/10 dark:text-ink-300;
+  }
+  /* Diagonal stripes: the "rest" of a bar chart, an empty slot, a skeleton without shimmer. */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 7px);
+  }
+  /* Soft colour behind the sign-in panel, without an image to ship. */
+  .mesh {
+    background-image:
+      radial-gradient(50rem 28rem at 0% 0%, rgb(20 184 134 / 0.35), transparent 60%),
+      radial-gradient(34rem 22rem at 100% 0%, rgb(56 189 248 / 0.22), transparent 65%),
+      radial-gradient(46rem 28rem at 60% 120%, rgb(20 184 134 / 0.18), transparent 60%);
+  }
+  .dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.10) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
+
+/* Thin scrollbars in the menu and wide tables. */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(124 135 153 / 0.35) transparent;
+}
+
+/* Tables scroll sideways on narrow screens instead of squeezing their columns. */
+.table-scroll table {
+  min-width: 640px;
+}
