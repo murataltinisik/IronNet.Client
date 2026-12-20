@@ -61,7 +61,7 @@ export function SessionsPage() {
   const list = useGetSessionsQuery(paging.args)
   const [logout, logoutState] = useRemoteLogoutMutation()
   const [ending, setEnding] = useState<SessionItem | null>(null)
-  const canLogout = useCan({ roles: ROLES.SAUM, permission: 'Session.RemoteLogout' })
+  const canLogout = useCan({ roles: ROLES.SAUM, permission: 'Sessions.RemoteLogout' })
   return (
     <>
       <PageHeader title={t('nav.sessions')} description={t('pages.sessions')} />

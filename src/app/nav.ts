@@ -41,17 +41,17 @@ export const NAV: NavItem[] = [
   { path: '/roles', label: 'nav.roles', icon: ShieldCheckIcon, group: 'access', need: { roles: SA, permission: 'Roles.List' } },
   { path: '/permissions', label: 'nav.permissions', icon: FingerPrintIcon, group: 'access', need: { roles: SA, permission: 'Permissions.List' } },
   { path: '/assignments', label: 'nav.assignments', icon: LinkIcon, group: 'access', need: { roles: SA } },
-  { path: '/sessions', label: 'nav.sessions', icon: ComputerDesktopIcon, group: 'access', need: { roles: SAUM, permission: 'Sessions.View' } },
-  { path: '/api-keys', label: 'nav.apiKeys', icon: KeyIcon, group: 'access', need: { roles: SA, permission: 'ApiKeys.View' } },
+  { path: '/sessions', label: 'nav.sessions', icon: ComputerDesktopIcon, group: 'access', need: { roles: SAUM, permission: 'Sessions.List' } },
+  { path: '/api-keys', label: 'nav.apiKeys', icon: KeyIcon, group: 'access', need: { roles: SA, permission: 'ApiKeys.List' } },
 
   { path: '/metadata-keys', label: 'nav.metaDataKeys', icon: TagIcon, group: 'data', need: { roles: SASM } },
-  { path: '/user-metadata', label: 'nav.userMetaData', icon: IdentificationIcon, group: 'data', need: { roles: SASM, permission: 'UserMetaData.Delete' } },
+  { path: '/user-metadata', label: 'nav.userMetaData', icon: IdentificationIcon, group: 'data', need: { roles: SASM, permission: 'UserMetaDatas.List' } },
 
-  { path: '/audit-logs', label: 'nav.auditLogs', icon: ClipboardDocumentListIcon, group: 'system', need: { roles: SA, permission: 'AuditLogs.View' } },
+  { path: '/audit-logs', label: 'nav.auditLogs', icon: ClipboardDocumentListIcon, group: 'system', need: { roles: SA, permission: 'AuditLogs.List' } },
   { path: '/logs', label: 'nav.logs', icon: DocumentTextIcon, group: 'system', need: { roles: SA, permission: 'Logs.List' } },
   { path: '/login-history', label: 'nav.loginHistory', icon: ClockIcon, group: 'system', need: { roles: SA } },
   { path: '/verification-codes', label: 'nav.verificationCodes', icon: FingerPrintIcon, group: 'system', need: { roles: SA, permission: 'VerificationCodes.List' } },
-  { path: '/blacklist', label: 'nav.blacklist', icon: NoSymbolIcon, group: 'system', need: { roles: SASM, permission: 'BlackListIps.View' } },
+  { path: '/blacklist', label: 'nav.blacklist', icon: NoSymbolIcon, group: 'system', need: { roles: SASM, permission: 'BlackListIps.List' } },
   { path: '/backups', label: 'nav.backups', icon: ArchiveBoxIcon, group: 'system', need: { roles: SASM, permission: 'Backups.List' } }
 ]
 

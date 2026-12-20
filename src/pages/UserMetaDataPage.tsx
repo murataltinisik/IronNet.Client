@@ -25,8 +25,8 @@ export function UserMetaDataPage() {
   const [create, createState] = useCreateUserMetaDataMutation()
   const [remove] = useDeleteUserMetaDataMutation()
   const [adding, setAdding] = useState(false)
-  const canCreate = useCan({ roles: ROLES.SASM, permission: 'UserMetaData.Create' })
-  const canDelete = useCan({ roles: ROLES.SASM, permission: 'UserMetaData.Delete' })
+  const canCreate = useCan({ roles: ROLES.SASM, permission: 'UserMetaDatas.Create' })
+  const canDelete = useCan({ roles: ROLES.SASM, permission: 'UserMetaDatas.Delete' })
 
   return (
     <>
