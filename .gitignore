@@ -3,3 +3,4 @@ dist
 .env
 deploy/deploy.env
 *.local
+*.tsbuildinfo
