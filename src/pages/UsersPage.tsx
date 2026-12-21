@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Badge, Button } from 'gold-ui-kit'
-import { KeyIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline'
+import { ArrowDownTrayIcon, KeyIcon, NoSymbolIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline'
 import {
   useCreateUserMutation,
   useDeleteUserMutation,
+  useEraseUserPersonalDataMutation,
+  useExportUserPersonalDataMutation,
   useGetUsersQuery,
   useRestoreUserMutation,
   useUpdateUserMutation,
@@ -31,11 +33,15 @@ export function UsersPage() {
   const [remove, removeState] = useDeleteUserMutation()
   const [restore] = useRestoreUserMutation()
   const [setPassword, passwordState] = useUpdateUserPasswordMutation()
-  const [mode, setMode] = useState<{ kind: 'new' } | { kind: 'edit' | 'password' | 'delete'; user: UserItem } | null>(null)
+  const [exportData] = useExportUserPersonalDataMutation()
+  const [erase, eraseState] = useEraseUserPersonalDataMutation()
+  const [mode, setMode] = useState<{ kind: 'new' } | { kind: 'edit' | 'password' | 'delete' | 'erase'; user: UserItem } | null>(null)
   const canCreate = useCan({ roles: ROLES.SASM, permission: 'Users.Create' })
   const canUpdate = useCan({ roles: ROLES.SASM, permission: 'Users.Update' })
   const canPassword = useCan({ roles: ROLES.SA, permission: 'Users.UpdatePassword' })
   const canDelete = useCan({ roles: ROLES.SA, permission: 'Users.Delete' })
+  const canExport = useCan({ roles: ROLES.SA, permission: 'Users.ExportPersonalData' })
+  const canErase = useCan({ roles: ROLES.SA, permission: 'Users.ErasePersonalData' })
   const user = mode && mode.kind !== 'new' ? mode.user : null
   const fullName = (u: UserItem) => `${u.firstName} ${u.lastName}`
 
@@ -97,6 +103,16 @@ export function UsersPage() {
                 {canPassword && (
                   <Button size="xs" variant="text" color="default" iconOnly title={t('users.setPassword')} onClick={() => setMode({ kind: 'password', user: u })}>
                     <KeyIcon className="h-4 w-4" />
+                  </Button>
+                )}
+                {canExport && (
+                  <Button size="xs" variant="text" color="default" iconOnly title={t('users.exportData')} onClick={() => void run(exportData(u.id).unwrap(), t('users.exported'), t('common.failed'))}>
+                    <ArrowDownTrayIcon className="h-4 w-4" />
+                  </Button>
+                )}
+                {canErase && (
+                  <Button size="xs" variant="text" color="danger" iconOnly title={t('users.eraseData')} onClick={() => setMode({ kind: 'erase', user: u })}>
+                    <NoSymbolIcon className="h-4 w-4" />
                   </Button>
                 )}
                 {canDelete && (
@@ -174,6 +190,17 @@ export function UsersPage() {
             label: t('common.undo'),
             onClick: () => void run(restore(u.id).unwrap(), t('common.restored', { name: fullName(u) }), t('common.failed'))
           })
+        }}
+      />
+      <ConfirmModal
+        open={mode?.kind === 'erase'}
+        title={t('users.eraseTitle')}
+        message={t('users.eraseMessage', { name: user ? fullName(user) : '' })}
+        busy={eraseState.isLoading}
+        onClose={() => setMode(null)}
+        onConfirm={async () => {
+          const u = user!
+          if (await run(erase(u.id).unwrap(), t('users.erased', { name: fullName(u) }), t('common.failed'))) setMode(null)
         }}
       />
     </>

@@ -1,4 +1,5 @@
 import { api } from '../api'
+import { saveResponse } from '../../lib/download'
 import { listQuery } from '../list'
 import type { CreateUserRequest, Guid, MessageResponse, PageArgs, Paginate, UpdatePasswordRequest, UpdateUserRequest, UserItem, UserLookupItem } from '../types'
 
@@ -15,7 +16,11 @@ export const usersApi = api.injectEndpoints({
     sendEmailVerification: b.mutation<MessageResponse, void>({ query: () => ({ url: '/users/me/email/verification', method: 'POST' }) }),
     verifyEmail: b.mutation<MessageResponse, { code: string }>({ query: (body) => ({ url: '/users/me/email/verify', method: 'POST', body }) }),
     sendEmailChange: b.mutation<MessageResponse, { newEmail: string }>({ query: (body) => ({ url: '/users/me/email/change', method: 'POST', body }) }),
-    confirmEmailChange: b.mutation<MessageResponse, { newEmail: string; code: string }>({ query: (body) => ({ url: '/users/me/email', method: 'PATCH', body }) })
+    confirmEmailChange: b.mutation<MessageResponse, { newEmail: string; code: string }>({ query: (body) => ({ url: '/users/me/email', method: 'PATCH', body }) }),
+    // KVKK / GDPR. The exports are saved as a file straight away (saveResponse), so personal data never sits in the store.
+    exportMyPersonalData: b.mutation<null, void>({ query: () => ({ url: '/users/me/personal-data', responseHandler: saveResponse('personal-data.json') }) }),
+    exportUserPersonalData: b.mutation<null, Guid>({ query: (id) => ({ url: `/users/${id}/personal-data`, responseHandler: saveResponse(`personal-data-${id}.json`) }) }),
+    eraseUserPersonalData: b.mutation<unknown, Guid>({ query: (id) => ({ url: `/users/${id}/personal-data/erase`, method: 'POST' }), invalidatesTags: ['User'] })
   })
 })
 
@@ -30,5 +35,8 @@ export const {
   useSendEmailVerificationMutation,
   useVerifyEmailMutation,
   useSendEmailChangeMutation,
-  useConfirmEmailChangeMutation
+  useConfirmEmailChangeMutation,
+  useExportMyPersonalDataMutation,
+  useExportUserPersonalDataMutation,
+  useEraseUserPersonalDataMutation
 } = usersApi

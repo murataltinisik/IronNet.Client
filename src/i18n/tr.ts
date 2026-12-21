@@ -214,7 +214,13 @@ export const tr = {
     setPassword: 'Şifre belirle',
     passwordTitle: 'Şifre belirle · {{name}}',
     passwordSet: 'Şifre değiştirildi.',
-    deleteMessage: '{{name}} silinecek ve giriş yapamayacak. Bildirimdeki "Geri al" ile geri getirebilirsin.'
+    deleteMessage: '{{name}} silinecek ve giriş yapamayacak. Bildirimdeki "Geri al" ile geri getirebilirsin.',
+    exportData: 'Kişisel verileri indir',
+    exported: 'Kişisel veriler indirildi.',
+    eraseData: 'Kişisel verileri sil',
+    eraseTitle: 'Kişisel verileri sil',
+    eraseMessage: '{{name}} kullanıcısının adı, e-postası, kullanıcı adı, IP adresleri ve cihazları her yerde anonimleştirilecek; hesap silinip kilitlenecek. Bu işlem geri alınamaz.',
+    erased: '{{name}} kullanıcısının kişisel verileri silindi.'
   },
   assignments: {
     assign: 'Ata',
@@ -275,6 +281,9 @@ export const tr = {
     newEmail: 'Yeni e-posta adresi',
     codeSentTo: '{{email}} adresine bir kod gönderildi.',
     confirmChange: 'Değiştir',
-    emailChanged: 'E-posta adresin değişti. Yeni adres bir sonraki girişte görünür.'
+    emailChanged: 'E-posta adresin değişti. Yeni adres bir sonraki girişte görünür.',
+    personalData: 'Kişisel verilerim',
+    personalDataHint: 'Hakkında saklanan her şeyi (KVKK) JSON dosyası olarak indir: hesap, giriş geçmişi, loglar, ayarlar ve metadata.',
+    downloadData: 'Verilerimi indir'
   }
 }

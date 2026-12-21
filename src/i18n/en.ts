@@ -217,7 +217,13 @@ export const en: typeof tr = {
     setPassword: 'Set password',
     passwordTitle: 'Set password · {{name}}',
     passwordSet: 'The password was changed.',
-    deleteMessage: '{{name}} will be deleted and can no longer sign in. "Undo" in the notification brings the account back.'
+    deleteMessage: '{{name}} will be deleted and can no longer sign in. "Undo" in the notification brings the account back.',
+    exportData: 'Download personal data',
+    exported: 'The personal data was downloaded.',
+    eraseData: 'Erase personal data',
+    eraseTitle: 'Erase personal data',
+    eraseMessage: "{{name}}'s name, e-mail, username, IP addresses and devices will be anonymized everywhere and the account will be deleted and locked. This cannot be undone.",
+    erased: "{{name}}'s personal data was erased."
   },
   assignments: {
     assign: 'Assign',
@@ -278,6 +284,9 @@ export const en: typeof tr = {
     newEmail: 'New e-mail address',
     codeSentTo: 'A code was sent to {{email}}.',
     confirmChange: 'Change',
-    emailChanged: 'Your e-mail address was changed; the new one shows from your next sign-in.'
+    emailChanged: 'Your e-mail address was changed; the new one shows from your next sign-in.',
+    personalData: 'My personal data',
+    personalDataHint: 'Download everything stored about you (KVKK / GDPR): account, sign-in history, logs, settings and metadata, as a JSON file.',
+    downloadData: 'Download my data'
   }
 }

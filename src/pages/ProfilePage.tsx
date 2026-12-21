@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { Button, Input, Otp } from 'gold-ui-kit'
-import { AtSymbolIcon, CheckBadgeIcon, EnvelopeIcon, KeyIcon } from '@heroicons/react/24/outline'
+import { ArrowDownTrayIcon, AtSymbolIcon, CheckBadgeIcon, EnvelopeIcon, KeyIcon } from '@heroicons/react/24/outline'
 import { Avatar } from '../components/shell/UserMenu'
-import { useConfirmEmailChangeMutation, useSendEmailChangeMutation, useSendEmailVerificationMutation, useVerifyEmailMutation } from '../api/endpoints/users'
+import { useConfirmEmailChangeMutation, useExportMyPersonalDataMutation, useSendEmailChangeMutation, useSendEmailVerificationMutation, useVerifyEmailMutation } from '../api/endpoints/users'
 import { Panel } from '../components/Panel'
 import { PageHeader } from '../components/PageHeader'
 import { useSession } from '../app/hooks'
 import { run } from '../lib/run'
 import { useT } from '../i18n'
 
-/** UsersController "me" routes: verify the e-mail address, change it (both with an e-mailed code). */
+/** UsersController "me" routes: verify the e-mail address, change it (both with an e-mailed code), export own personal data. */
 export function ProfilePage() {
   const t = useT()
   const session = useSession()
@@ -17,6 +17,7 @@ export function ProfilePage() {
   const [verify, verifyState] = useVerifyEmailMutation()
   const [sendChange, sendChangeState] = useSendEmailChangeMutation()
   const [confirmChange, confirmChangeState] = useConfirmEmailChangeMutation()
+  const [exportMine, exportState] = useExportMyPersonalDataMutation()
   const [verifySent, setVerifySent] = useState(false)
   const [verifyCode, setVerifyCode] = useState('')
   const [newEmail, setNewEmail] = useState('')
@@ -120,6 +121,17 @@ export function ProfilePage() {
               <Input type="email" value={newEmail} disabled={changeSent} placeholder={t('profile.newEmail')} onChange={(e) => setNewEmail(e.target.value)} />
               {changeSent && <Otp digits={6} onChangeCode={setChangeCode} />}
             </div>
+          </Panel>
+          <Panel
+            title={t('profile.personalData')}
+            icon={<ArrowDownTrayIcon className="h-5 w-5" />}
+            footer={
+              <Button color="primary" loading={exportState.isLoading} onClick={() => void run(exportMine().unwrap(), t('users.exported'), t('common.failed'))}>
+                {t('profile.downloadData')}
+              </Button>
+            }
+          >
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('profile.personalDataHint')}</p>
           </Panel>
         </div>
       </div>
