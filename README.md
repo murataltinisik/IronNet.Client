@@ -1,7 +1,7 @@
 # TestAPI Admin (IronNet Client)
 
 Administration panel for the TestAPI IronNet Web API: React, TypeScript, Redux Toolkit
-(RTK Query) and gold-ui-kit. Every controller of the API has its screen; all 72 routes are used.
+(RTK Query) and gold-ui-kit. Every controller of the API has its screen; all 75 routes are used.
 
 ## Start
 
