@@ -11,7 +11,6 @@ import { currentLanguage, useT } from './i18n'
 import { setupPwa } from './lib/pwa'
 
 document.documentElement.lang = currentLanguage()
-// Installable app: service worker (production builds) and the browser's install prompt.
 setupPwa()
 
 /** gold-ui-kit in the brand colours, with its built-in texts in the app's language. */

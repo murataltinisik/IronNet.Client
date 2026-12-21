@@ -33,7 +33,9 @@ const need = (path: string) => NAV.find((n) => n.path === path)?.need
 export function DashboardPage() {
   const t = useT()
   const session = useSession()
-  const info = useGetSystemInfoQuery(undefined, { pollingInterval: 30000 })
+  // GetSystemInfoQuery is for SUPER_ADMIN only: other users would get 403 on every poll.
+  const canInfo = useCan({ roles: ['SUPER_ADMIN'] })
+  const info = useGetSystemInfoQuery(undefined, { pollingInterval: 30000, skip: !canInfo })
   const canUsers = useCan(need('/users'))
   const canRoles = useCan(need('/roles'))
   const canAudit = useCan(need('/audit-logs'))
@@ -60,19 +62,19 @@ export function DashboardPage() {
       {/* The greeting: who is signed in, how the system is, and the maintenance switch. */}
       <section className="flex flex-col gap-5 pb-1 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-medium capitalize text-ink-500 dark:text-ink-400">{today}</p>
-          <h1 className="mt-1 text-[30px] font-semibold leading-tight tracking-tight text-ink-950 sm:text-[38px] dark:text-white">
+          <p className="text-xs font-medium capitalize text-ink-500 dark:text-ink-400">{today}</p>
+          <h1 className="mt-0.5 text-xl font-bold leading-tight tracking-tight text-ink-950 dark:text-white">
             {greeting}, {session?.firstName}
           </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {d ? (
               <>
-                <span className={`chip ${healthy ? 'chip-up' : 'chip-down'} px-2.5 py-1`}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${healthy ? 'bg-mint-500' : 'bg-rose-500'}`} />
+                <span className={`chip ${healthy ? 'chip-up' : 'chip-down'}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${healthy ? 'bg-[#0c5132] dark:bg-mint-300' : 'bg-[#8e1f0b] dark:bg-rose-300'}`} />
                   {healthy ? t('dashboard.allHealthy') : t('dashboard.someDown')}
                 </span>
-                <span className="chip chip-flat px-2.5 py-1">{d.application.environment}</span>
-                <span className="chip chip-flat px-2.5 py-1">
+                <span className="chip chip-info">{d.application.environment}</span>
+                <span className="chip chip-flat">
                   {d.application.name} v{d.application.version}
                 </span>
               </>
@@ -98,19 +100,21 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {canUsers && <Stat icon={UsersIcon} label={t('dashboard.kpiUsers')} value={users.data?.totalItems?.toLocaleString()} loading={users.isLoading} to="/users" foot={<span className="chip chip-flat">{t('dashboard.viewAll')}</span>} />}
         {canRoles && <Stat icon={ShieldCheckIcon} label={t('dashboard.kpiRoles')} value={roles.data?.totalItems?.toLocaleString()} loading={roles.isLoading} to="/roles" foot={<span className="chip chip-flat">{t('dashboard.viewAll')}</span>} />}
-        <Stat icon={ClockIcon} label={t('dashboard.kpiUptime')} value={d?.runtime.uptime} loading={info.isLoading} foot={d && <span className="chip chip-up">.NET {d.runtime.dotNetVersion}</span>} />
+        {canInfo && <Stat icon={ClockIcon} label={t('dashboard.kpiUptime')} value={d?.runtime.uptime} loading={info.isLoading} foot={d && <span className="chip chip-up">.NET {d.runtime.dotNetVersion}</span>} />}
+        {canInfo && (
         <Stat icon={CpuChipIcon} label={t('dashboard.kpiMemory')} value={d ? `%${memory}` : undefined} loading={info.isLoading} foot={d && <span className="text-xs text-ink-400">{t('dashboard.ofTotal', { used: d.server.usedMemoryMb, total: d.server.totalMemoryMb })}</span>}>
           {d && <TickMeter value={memory} />}
         </Stat>
+        )}
       </div>
 
       {canAudit && (
         <div className="grid gap-4 xl:grid-cols-3">
-          <section className="surface p-5 xl:col-span-2">
+          <section className="surface p-4 xl:col-span-2">
             <CardHead title={t('dashboard.activity')} hint={t('dashboard.activityHint')} />
             {audit.isLoading ? <Skeleton width="100%" height={240} rounded="lg" /> : <ActivityChart items={items} />}
           </section>
-          <section className="surface p-5">
+          <section className="surface p-4">
             <CardHead title={t('dashboard.kinds')} hint={t('dashboard.kindsHint')} />
             {audit.isLoading ? <Skeleton width="100%" height={240} rounded="lg" /> : <KindsDonut items={items} />}
           </section>
@@ -118,6 +122,7 @@ export function DashboardPage() {
       )}
 
       <div className="grid gap-4 xl:grid-cols-3">
+        {canInfo && (
         <Panel title={t('dashboard.health')} description={t('dashboard.healthHint')} icon={<CircleStackIcon className="h-5 w-5" />}>
           {!d ? (
             <Skeleton width="100%" height={140} rounded="lg" />
@@ -129,7 +134,9 @@ export function DashboardPage() {
             </ul>
           )}
         </Panel>
+        )}
 
+        {canInfo && (
         <Panel title={t('dashboard.server')} description={t('dashboard.serverHint')} icon={<ServerStackIcon className="h-5 w-5" />}>
           {!d ? (
             <Skeleton width="100%" height={140} rounded="lg" />
@@ -144,6 +151,7 @@ export function DashboardPage() {
             </dl>
           )}
         </Panel>
+        )}
 
         {canAudit ? (
           <Panel
@@ -220,9 +228,9 @@ const KIND_STROKE: Record<Kind, string> = { Create: '#14b886', Update: '#38bdf8'
 
 function CardHead({ title, hint, right }: { title: string; hint?: string; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-3">
+    <div className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-ink-950 dark:text-white">{title}</h2>
+        <h2 className="text-sm font-semibold text-ink-950 dark:text-white">{title}</h2>
         {hint && <p className="mt-0.5 text-xs text-ink-500 dark:text-ink-400">{hint}</p>}
       </div>
       {right}
@@ -233,14 +241,14 @@ function CardHead({ title, hint, right }: { title: string; hint?: string; right?
 /** A figure card: what it counts, the number large, and a line under it. */
 function Stat({ icon: I, label, value, loading, foot, to, children }: { icon: Icon; label: string; value?: ReactNode; loading?: boolean; foot?: ReactNode; to?: string; children?: ReactNode }) {
   const body = (
-    <div className="surface group flex h-full flex-col p-5 transition-all hover:-translate-y-0.5 hover:shadow-lift">
+    <div className="surface group flex h-full flex-col p-4 transition-colors">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-ink-500 dark:text-ink-400">{label}</span>
-        <span className={`grid h-9 w-9 place-items-center rounded-full transition-colors ${to ? 'bg-ink-50 text-ink-600 group-hover:bg-ink-950 group-hover:text-white dark:bg-white/10 dark:text-ink-200' : 'bg-ink-50 text-ink-600 dark:bg-white/10 dark:text-ink-200'}`}>
+        <span className="text-[13px] font-semibold text-ink-700 underline decoration-ink-300 decoration-dotted underline-offset-4 dark:text-ink-300 dark:decoration-ink-600">{label}</span>
+        <span className={`grid h-7 w-7 place-items-center rounded-lg text-ink-500 transition-colors ${to ? 'group-hover:bg-ink-950/[0.06] group-hover:text-ink-950 dark:text-ink-400 dark:group-hover:bg-white/10 dark:group-hover:text-white' : 'dark:text-ink-400'}`}>
           {to ? <ArrowUpRightIcon className="h-4 w-4" /> : <I className="h-[18px] w-[18px]" />}
         </span>
       </div>
-      <div className="mt-3 text-[34px] font-semibold leading-none tracking-tight tabular-nums text-ink-950 dark:text-white">{loading ? <Skeleton width={90} height={34} rounded="md" /> : (value ?? '—')}</div>
+      <div className="mt-2 text-2xl font-bold leading-none tracking-tight tabular-nums text-ink-950 dark:text-white">{loading ? <Skeleton width={90} height={24} rounded="md" /> : (value ?? '—')}</div>
       {children && <div className="mt-4">{children}</div>}
       {foot && <div className="mt-auto pt-4">{foot}</div>}
     </div>
@@ -296,15 +304,15 @@ function ActivityChart({ items }: { items: { action: string; createdAt: string }
           const height = d.total ? Math.max(6, (d.total / max) * 100) : 0
           return (
             <div key={i} className="relative flex h-full flex-1 flex-col justify-end" onMouseEnter={() => setHover(i)}>
-              <span className="hatch absolute inset-0 rounded-[12px] text-ink-200/80 dark:text-white/[0.07]" />
+              <span className="hatch absolute inset-0 rounded-md text-ink-200/80 dark:text-white/[0.07]" />
               <span
-                className={`relative rounded-[12px] transition-colors ${active ? 'bg-ink-950 dark:bg-white' : 'bg-mint-400/85 dark:bg-mint-500/70'}`}
+                className={`relative rounded-md transition-colors ${active ? 'bg-ink-950 dark:bg-white' : 'bg-mint-400/85 dark:bg-mint-500/70'}`}
                 style={{ height: `${height}%` }}
               />
               {active && (
                 // Just above the filled part, kept inside the chart for the tall days.
                 <div
-                  className={`pointer-events-none absolute z-10 w-max min-w-[9.5rem] animate-fade-in rounded-2xl bg-ink-950 p-3 text-xs text-white shadow-lift dark:bg-ink-800 ${i > days.length / 2 ? 'right-0' : 'left-0'}`}
+                  className={`pointer-events-none absolute z-10 w-max min-w-[9.5rem] animate-fade-in rounded-lg bg-[#1a1a1a] p-3 text-xs text-white shadow-lift ring-1 ring-white/10 ${i > days.length / 2 ? 'right-0' : 'left-0'}`}
                   style={{ bottom: `calc(${Math.min(height, 40)}% + 10px)` }}
                 >
                   <div className="font-semibold">{t('dashboard.changes', { count: d.total })}</div>
@@ -384,7 +392,7 @@ function KindsDonut({ items }: { items: { action: string }[] }) {
 function Service({ name, ok, ms, detail }: { name: string; ok: boolean; ms?: number; detail?: string }) {
   const t = useT()
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-ink-50/70 p-3 dark:bg-white/[0.03]">
+    <li className="flex items-center gap-3 rounded-lg bg-[#f7f7f7] p-3 dark:bg-white/[0.03]">
       <span className={`grid h-9 w-9 place-items-center rounded-full ${ok ? 'bg-mint-50 dark:bg-mint-500/15' : 'bg-rose-50 dark:bg-rose-500/15'}`}>
         <span className={`h-2.5 w-2.5 rounded-full ${ok ? 'bg-mint-500' : 'bg-rose-500'}`} />
       </span>
@@ -415,7 +423,7 @@ function QuickLinks({ wide = false }: { wide?: boolean }) {
     <Panel title={t('dashboard.quickLinks')}>
       <div className={`grid gap-3 ${wide ? 'sm:grid-cols-2 lg:grid-cols-4' : ''}`}>
         {items.map((n) => (
-          <Link key={n.path} to={n.path} className="group flex items-center gap-3 rounded-2xl bg-ink-50/70 p-3 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-card hover:ring-1 hover:ring-ink-950/[0.05] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]">
+          <Link key={n.path} to={n.path} className="group flex items-center gap-3 rounded-lg bg-[#f7f7f7] p-3 transition-colors hover:bg-ink-950/[0.06] dark:bg-white/[0.03] dark:hover:bg-white/[0.06]">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-950 text-mint-400 ring-1 ring-inset ring-white/10 transition-colors group-hover:bg-gradient-to-br group-hover:from-mint-300 group-hover:to-mint-600 group-hover:text-ink-950">
               <n.icon className="h-5 w-5" />
             </span>

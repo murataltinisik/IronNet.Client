@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { Alert } from 'gold-ui-kit'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid'
 import { FunnelIcon, InboxIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
@@ -7,7 +7,8 @@ import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import type { SerializedError } from '@reduxjs/toolkit'
 import type { Paginate } from '../api/types'
 import { errorText } from '../api/errors'
-import { useT } from '../i18n'
+import { translate, useT } from '../i18n'
+import { formatDate } from '../lib/format'
 
 export interface Column<T> {
   key: string
@@ -53,16 +54,47 @@ function pages(current: number, total: number): (number | null)[] {
   return out
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
+
+/** A field's label: the shared `fields.*` text when there is one, else its name in words (lastLoginAt → Last login at). */
+function fieldLabel(key: string): string {
+  const known = translate(`fields.${key}`)
+  if (known !== `fields.${key}`) return known
+  const words = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** A field's value in the detail row: dates in the user's locale, yes/no badges, objects as JSON. */
+function fieldValue(value: unknown): ReactNode {
+  if (value === null || value === undefined || value === '') return <span className="text-ink-400">—</span>
+  if (typeof value === 'boolean') return <span className={`chip ${value ? 'chip-up' : 'chip-flat'}`}>{translate(value ? 'common.yes' : 'common.no')}</span>
+  if (typeof value === 'string' && ISO_DATE.test(value)) return formatDate(value)
+  if (typeof value === 'object') return <code className="whitespace-pre-wrap break-all font-mono text-xs">{JSON.stringify(value, null, 2).slice(0, 2000)}</code>
+  const text = String(value)
+  return <span className="whitespace-pre-wrap break-all">{text.length > 1000 ? `${text.slice(0, 1000)}…` : text}</span>
+}
+
+/** Clicks on the row's own controls (buttons, links, inputs) do not open its details. */
+const fromControl = (e: MouseEvent) => !!(e.target as HTMLElement).closest('button, a, input, select, textarea, label, [role="button"], [role="switch"]')
+
 /**
- * A list from the API in a card: a search box (over the whole list through the API's filter when the
- * page gives `search`, otherwise over the rows on screen), an optional filter expression, sortable
- * headers, the rows, the total and paging, and the API's error message (a bad filter answers 400
- * with the reason). Its own table rather
- * than the kit's: sticky header, row hover and skeleton rows that match the rest of the panel.
+ * A list from the API: a search box (over the whole list through the API's filter when the page gives
+ * `search`, otherwise over the rows on screen), an optional filter expression, sortable headers, the rows,
+ * the total and paging, and the API's error message (a bad filter answers 400 with the reason). Its own
+ * table rather than the kit's: sticky header, row hover and skeleton rows that match the rest of the panel.
+ * The table runs from one edge of the page to the other; a click on a row opens every field of the record under it.
  */
 export function DataTable<T extends object>({ columns, data, loading, error, uniqueKey = 'id', page, size, onPage, toolbar, sort, onSort, search, filter: apiFilter }: Props<T>) {
   const t = useT()
   const [filter, setFilter] = useState('')
+  const [open, setOpen] = useState<Set<string>>(() => new Set())
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const [filtering, setFiltering] = useState(!!apiFilter?.value)
   const [draft, setDraft] = useState(apiFilter?.value ?? '')
   const rows = Array.isArray(data) ? data : (data?.items ?? [])
@@ -85,10 +117,11 @@ export function DataTable<T extends object>({ columns, data, loading, error, uni
   return (
     <div className="space-y-3">
       {error && <Alert color="danger" variant="filled" title={t('common.loadFailed')} description={errorText(error, t('common.loadFailed'))} />}
-      <section className="surface">
-        <div className="relative z-10 flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <label className="group flex h-10 w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm shadow-sm transition-all focus-within:border-mint-400 focus-within:ring-4 focus-within:ring-mint-500/10 sm:max-w-xs dark:border-white/10 dark:bg-white/5">
-            <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-slate-400 group-focus-within:text-mint-500" />
+      {/* Edge to edge: the negative margins undo the page's own padding (Layout: px-3, sm:px-6). */}
+      <section className="-mx-3 border-y border-ink-950/[0.08] bg-white sm:-mx-6 dark:border-white/[0.07] dark:bg-[#1c1c1c]">
+        <div className="relative z-10 flex flex-col gap-3 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <label className="group flex h-8 w-full items-center gap-2 rounded-lg border border-ink-950/[0.12] bg-white px-2.5 text-[13px] transition-all focus-within:border-ink-950/40 focus-within:ring-2 focus-within:ring-ink-950/10 sm:max-w-xs dark:border-white/10 dark:bg-white/5 dark:focus-within:border-white/30">
+            <MagnifyingGlassIcon className="h-4 w-4 shrink-0 text-ink-400 group-focus-within:text-ink-700 dark:group-focus-within:text-white" />
             {search ? (
               <input value={search.value} onChange={(e) => search.onChange(e.target.value)} placeholder={t('common.search')} className="w-full bg-transparent outline-none placeholder:text-slate-400" data-testid="table-search" />
             ) : (
@@ -102,14 +135,11 @@ export function DataTable<T extends object>({ columns, data, loading, error, uni
                 <FunnelIcon className="h-4 w-4" /> {t('common.filter')}
               </Button>
             )}
-            <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint-500" />
-              {t('common.total', { count: total })}
-            </span>
+            <span className="chip chip-flat shrink-0">{t('common.total', { count: total })}</span>
           </div>
         </div>
         {apiFilter && filtering && (
-          <div className="flex flex-col gap-2 border-t border-slate-100 px-4 py-3 dark:border-white/[0.06]">
+          <div className="flex flex-col gap-2 border-t border-ink-950/[0.07] px-3 py-2.5 sm:px-6 dark:border-white/[0.06]">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <input
                 value={draft}
@@ -117,7 +147,7 @@ export function DataTable<T extends object>({ columns, data, loading, error, uni
                 onKeyDown={(e) => e.key === 'Enter' && apply(draft)}
                 placeholder="isActive eq true and email contains 'acme'"
                 spellCheck={false}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs shadow-sm outline-none focus:border-mint-400 focus:ring-4 focus:ring-mint-500/10 dark:border-white/10 dark:bg-white/5"
+                className="h-8 w-full rounded-lg border border-ink-950/[0.12] bg-white px-2.5 font-mono text-xs outline-none focus:border-ink-950/40 focus:ring-2 focus:ring-ink-950/10 dark:border-white/10 dark:bg-white/5 dark:focus:border-white/30"
                 data-testid="table-filter-input"
               />
               <div className="flex shrink-0 gap-2">
@@ -133,19 +163,20 @@ export function DataTable<T extends object>({ columns, data, loading, error, uni
           </div>
         )}
         {/* Only the table clips to the rounded corners: the toolbar's drop-downs must not be cut off. */}
-        <div className="overflow-hidden rounded-b-2xl border-t border-slate-100 dark:border-white/[0.06]">
+        <div className="border-t border-ink-950/[0.07] dark:border-white/[0.06]">
           <div className="table-scroll thin-scroll overflow-x-auto">
             <table className="w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
+                  <th className="sticky top-0 w-8 border-b border-ink-950/[0.07] bg-[#f7f7f7] pl-3 sm:pl-6 dark:border-white/[0.06] dark:bg-white/[0.03]" aria-label={t('common.details')} />
                   {columns.map((c) => (
                     <th
                       key={c.key}
                       aria-sort={c.sort && sort === c.sort ? 'ascending' : c.sort && sort === `-${c.sort}` ? 'descending' : undefined}
-                      className={`sticky top-0 whitespace-nowrap border-b border-slate-100 bg-slate-50/80 px-4 py-2.5 ${ALIGN[c.align ?? 'start']} text-[11px] font-semibold uppercase tracking-wider text-slate-500 backdrop-blur dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-slate-400`}
+                      className={`sticky top-0 whitespace-nowrap border-b border-ink-950/[0.07] bg-[#f7f7f7] px-3 py-2 last:pr-3 sm:last:pr-6 ${ALIGN[c.align ?? 'start']} text-xs font-medium text-ink-600 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-ink-400`}
                     >
                       {c.sort && onSort ? (
-                        <button type="button" onClick={() => onSort(nextSort(c.sort!))} className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink-950 dark:hover:text-white" data-testid={`sort-${c.sort}`}>
+                        <button type="button" onClick={() => onSort(nextSort(c.sort!))} className="inline-flex items-center gap-1 hover:text-ink-950 dark:hover:text-white" data-testid={`sort-${c.sort}`}>
                           {c.title}
                           {sort === c.sort ? <ChevronUpIcon className="h-3.5 w-3.5" /> : sort === `-${c.sort}` ? <ChevronDownIcon className="h-3.5 w-3.5" /> : <ChevronUpDownIcon className="h-3.5 w-3.5 opacity-40" />}
                         </button>
@@ -160,27 +191,56 @@ export function DataTable<T extends object>({ columns, data, loading, error, uni
                 {loading
                   ? Array.from({ length: 6 }, (_, i) => (
                       <tr key={i}>
+                        <td className="border-b border-ink-950/[0.06] pl-3 sm:pl-6 dark:border-white/[0.04]" />
                         {columns.map((c) => (
-                          <td key={c.key} className="border-b border-slate-100 px-4 py-3.5 dark:border-white/[0.04]">
-                            <span className="block h-3.5 animate-pulse rounded-full bg-slate-100 dark:bg-white/10" style={{ width: `${45 + ((i * 7 + c.key.length * 11) % 45)}%` }} />
+                          <td key={c.key} className="border-b border-ink-950/[0.06] px-3 py-[9.5px] dark:border-white/[0.04]">
+                            <span className="block h-3 animate-pulse rounded bg-ink-950/[0.06] dark:bg-white/10" style={{ width: `${45 + ((i * 7 + c.key.length * 11) % 45)}%` }} />
                           </td>
                         ))}
                       </tr>
                     ))
-                  : shown.map((row, i) => (
-                      <tr key={String((row as Record<string, unknown>)[uniqueKey] ?? i)} className="group transition-colors hover:bg-mint-50/40 dark:hover:bg-white/[0.03]">
-                        {columns.map((c, ci) => (
-                          <td key={c.key} className={`border-b border-slate-100 px-4 py-3 align-middle ${ALIGN[c.align ?? 'start']} text-slate-600 group-last:border-b-0 dark:border-white/[0.04] dark:text-slate-300 ${ci === 0 ? 'font-medium text-ink-950 dark:text-white' : ''}`}>
-                            {cell(row, c)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
+                  : shown.map((row, i) => {
+                      const id = String((row as Record<string, unknown>)[uniqueKey] ?? i)
+                      const expanded = open.has(id)
+                      return (
+                        <Fragment key={id}>
+                          <tr
+                            className={`group cursor-pointer transition-colors hover:bg-[#f7f7f7] dark:hover:bg-white/[0.03] ${expanded ? 'bg-[#f7f7f7] dark:bg-white/[0.03]' : ''}`}
+                            onClick={(e) => !fromControl(e) && toggle(id)}
+                            aria-expanded={expanded}
+                            data-testid="table-row"
+                          >
+                            <td className="border-b border-ink-950/[0.06] pl-3 align-middle sm:pl-6 dark:border-white/[0.04]">
+                              <ChevronRightIcon className={`h-4 w-4 text-ink-400 transition-transform ${expanded ? 'rotate-90 text-ink-700 dark:text-white' : ''}`} />
+                            </td>
+                            {columns.map((c, ci) => (
+                              <td key={c.key} className={`border-b border-ink-950/[0.06] px-3 py-[7.5px] align-middle text-[13px] last:pr-3 sm:last:pr-6 ${ALIGN[c.align ?? 'start']} text-ink-700 dark:border-white/[0.04] dark:text-ink-300 ${ci === 0 ? 'font-semibold text-ink-950 dark:text-white' : ''}`}>
+                                {cell(row, c)}
+                              </td>
+                            ))}
+                          </tr>
+                          {expanded && (
+                            <tr data-testid="table-details">
+                              <td colSpan={columns.length + 1} className="border-b border-ink-950/[0.06] bg-[#fafafa] px-3 py-3 sm:px-6 sm:pl-14 dark:border-white/[0.04] dark:bg-white/[0.02]">
+                                <dl className="grid gap-x-6 gap-y-2.5 text-[13px] sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                                  {Object.entries(row as Record<string, unknown>).map(([k, v]) => (
+                                    <div key={k} className="min-w-0">
+                                      <dt className="text-xs text-ink-500 dark:text-ink-400">{fieldLabel(k)}</dt>
+                                      <dd className="mt-0.5 text-ink-900 dark:text-ink-100">{fieldValue(v)}</dd>
+                                    </div>
+                                  ))}
+                                </dl>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      )
+                    })}
               </tbody>
             </table>
             {!loading && !shown.length && (
               <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-white/5">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-ink-950/[0.05] text-ink-400 dark:bg-white/5">
                   <InboxIcon className="h-6 w-6" />
                 </span>
                 <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.empty')}</p>
@@ -188,7 +248,7 @@ export function DataTable<T extends object>({ columns, data, loading, error, uni
             )}
           </div>
           {paged && onPage && paged.totalPages > 1 && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row dark:border-white/[0.06]" data-testid="table-pager">
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-ink-950/[0.07] bg-[#f7f7f7] px-3 py-2 sm:flex-row sm:px-6 dark:border-white/[0.06] dark:bg-white/[0.02]" data-testid="table-pager">
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 <b className="font-semibold text-slate-700 dark:text-slate-200">
                   {(current - 1) * perPage + 1}–{Math.min(current * perPage, total)}
@@ -231,7 +291,7 @@ function PagerButton({ children, onClick, active, disabled, label }: { children:
       aria-label={label}
       aria-current={active ? 'page' : undefined}
       className={`grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs font-semibold tabular-nums transition-colors disabled:pointer-events-none disabled:opacity-40 ${
-        active ? 'bg-ink-950 text-white shadow-sm dark:bg-mint-500 dark:text-ink-950' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'
+        active ? 'bg-white text-ink-950 shadow-card dark:bg-white/15 dark:text-white dark:shadow-none' : 'text-ink-600 hover:bg-ink-950/[0.06] dark:text-ink-300 dark:hover:bg-white/10'
       }`}
     >
       {children}

@@ -10,14 +10,14 @@ export function TopNav() {
   const menu = useMenu()
   const main = menu.find((g) => g.group === 'main')?.items ?? []
   return (
-    <nav className="hidden shrink-0 items-center gap-1.5 px-6 pb-2 lg:flex">
+    <nav className="hidden shrink-0 items-center gap-1 border-b border-ink-950/[0.07] bg-white px-6 py-2 lg:flex dark:border-white/[0.06] dark:bg-[#1c1c1c]">
       {main.map((n) => (
         <NavLink key={n.path} to={n.path} end={n.path === '/'} className={({ isActive }) => item(isActive)}>
           <n.icon className="h-[18px] w-[18px]" />
           {t(n.label)}
         </NavLink>
       ))}
-      <span className="mx-1.5 h-6 w-px bg-ink-200 dark:bg-white/10" />
+      <span className="mx-1.5 h-5 w-px bg-ink-950/10 dark:bg-white/10" />
       {menu
         .filter((g) => g.group !== 'main')
         .map((g) => (
@@ -28,11 +28,11 @@ export function TopNav() {
 }
 
 const item = (active: boolean) =>
-  // Pills: the open page filled in ink, the others white on the canvas.
-  `flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
+  // Tabs on a white strip: the open page on a grey tile, the others plain.
+  `flex h-8 items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors ${
     active
-      ? 'bg-ink-950 text-white shadow-md shadow-ink-950/15 dark:bg-white dark:text-ink-950'
-      : 'bg-white text-ink-600 shadow-sm ring-1 ring-ink-950/[0.05] hover:text-ink-950 dark:bg-white/[0.05] dark:text-ink-300 dark:ring-white/10 dark:hover:text-white'
+      ? 'bg-ink-950/[0.07] text-ink-950 dark:bg-white/10 dark:text-white'
+      : 'text-ink-600 hover:bg-ink-950/[0.04] hover:text-ink-950 dark:text-ink-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
   }`
 
 function GroupMenu({ group }: { group: MenuGroup }) {
@@ -50,15 +50,15 @@ function GroupMenu({ group }: { group: MenuGroup }) {
         <ChevronDownIcon className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-40 mt-2 w-[22rem] animate-rise rounded-[22px] bg-white p-2 shadow-lift ring-1 ring-ink-950/[0.05] dark:bg-ink-900 dark:ring-white/10">
+        <div className="absolute left-0 top-full z-40 mt-2 w-[22rem] animate-rise rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-ink-950/10 dark:bg-[#202020] dark:ring-white/10">
           {group.items.map((n) => (
             <NavLink
               key={n.path}
               to={n.path}
               onClick={close}
-              className={({ isActive }) => `flex gap-3 rounded-2xl p-2.5 transition-colors ${isActive ? 'bg-ink-50 dark:bg-white/10' : 'hover:bg-ink-50 dark:hover:bg-white/5'}`}
+              className={({ isActive }) => `flex gap-3 rounded-lg p-2 transition-colors ${isActive ? 'bg-ink-950/[0.06] dark:bg-white/10' : 'hover:bg-ink-950/[0.04] dark:hover:bg-white/5'}`}
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-950 text-mint-400 dark:bg-white/10 dark:text-mint-300">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink-950/[0.05] text-ink-700 dark:bg-white/10 dark:text-ink-200">
                 <n.icon className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0">

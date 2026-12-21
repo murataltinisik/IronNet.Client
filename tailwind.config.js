@@ -37,7 +37,8 @@ export default {
         }
       },
       boxShadow: {
-        card: '0 1px 2px rgb(14 17 23 / 0.03), 0 10px 30px -14px rgb(14 17 23 / 0.12)',
+        // A hairline ring and a short, slightly darker edge underneath: cards look set on the canvas, not floating.
+        card: '0 0 0 1px rgb(26 26 26 / 0.06), 0 1px 0 0 rgb(26 26 26 / 0.10), 0 1px 3px rgb(26 26 26 / 0.04)',
         pane: '0 0 0 1px rgb(14 17 23 / 0.04), 0 18px 40px -20px rgb(14 17 23 / 0.18)',
         lift: '0 18px 40px -16px rgb(14 17 23 / 0.28)'
       },

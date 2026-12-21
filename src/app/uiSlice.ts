@@ -18,7 +18,7 @@ export interface UiState {
 }
 
 const KEY = 'ironnet-client:ui'
-const DEFAULTS: UiState = { layout: 'compact', width: 'fluid', sidebar: 'navy' }
+const DEFAULTS: UiState = { layout: 'sidebar', width: 'fluid', sidebar: 'navy' }
 
 function load(): UiState {
   try {

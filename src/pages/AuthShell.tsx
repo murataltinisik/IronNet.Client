@@ -13,7 +13,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   ]
   return (
     <div className="grid min-h-screen p-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-3 lg:p-3">
-      <aside className="mesh relative hidden overflow-hidden rounded-[28px] bg-ink-950 lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
+      <aside className="mesh relative hidden overflow-hidden rounded-2xl bg-[#1a1a1a] lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
         {/* Soft light and a fine grid give the panel depth without an image to ship. */}
         <div className="dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-[26rem] w-[26rem] rounded-full border border-white/10" />
@@ -39,7 +39,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
         <div className="relative text-xs text-ink-300">© {new Date().getFullYear()} · IronNet</div>
       </aside>
 
-      <main className="flex flex-col lg:rounded-[28px] lg:bg-white lg:shadow-pane dark:lg:bg-white/[0.04]">
+      <main className="flex flex-col lg:rounded-2xl lg:bg-white lg:shadow-card dark:lg:bg-white/[0.04]">
         <div className="flex items-center justify-between p-5 lg:justify-end">
           <span className="rounded-xl bg-ink-900 p-1.5 lg:hidden">
             <Brand compact />

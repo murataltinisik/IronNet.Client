@@ -33,9 +33,18 @@ API's `RequireRole` / `RequirePermission`), so nobody sees screens that would on
 
 ## Appearance
 
-- Each user picks the frame in **Customize appearance** (header button or user menu): full sidebar,
-  compact icon rail (the default) or top menu; dark or white rail; full-width or centered content; light or dark.
+- A dark bar across the top (brand, search, user) and the page as a light grey sheet of white cards beside the menu.
+- Each user picks the frame in **Customize appearance** (header button or user menu): full sidebar (the default),
+  compact icon rail or top menu; dark or light grey menu; full-width or centered content; light or dark.
 - **Ctrl/⌘ K** opens the command palette: jump to any page, switch layout or theme, sign out.
+- Lists run from one edge of the page to the other; a click on a row opens every field of the record under it
+  (labels from `fields.*` in the language files, dates in the user's locale).
+- The trail above each title (Home › menu group › page) opens the home page or another page of the group.
+- The header's full-screen button fills the screen with the panel (Esc leaves).
+- It is a PWA: Chrome and Edge offer **Install app** in the header (and in the address bar), the installed panel opens
+  in its own window and its shell loads offline (`public/manifest.json`, `public/sw.js`; the API is never cached).
+  The service worker only runs in production builds and over HTTPS (or on localhost). After changing `public/sw.js`,
+  raise `CACHE` in it so installed copies drop the old files.
 - Below 1024 px the menu becomes a drawer and wide tables scroll sideways.
 - Brand colours live in `tailwind.config.js` (`ink` for the frame and text, `mint` for the accent) and `src/main.tsx` (gold-ui-kit `primary`).
 

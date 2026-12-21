@@ -8,26 +8,22 @@ body,
   height: 100%;
 }
 
-/* A quiet canvas with two soft washes of colour (mint at the top left, sky at the top right) behind the cards. */
+/* 14px instead of the browser's 16px: every rem-based size (spacing, text) shrinks with it, so more fits on the screen. */
+html,
 body {
-  @apply bg-[#f2f4f3] font-sans text-ink-800 antialiased dark:bg-[#0a0c10] dark:text-ink-100;
-  font-feature-settings: 'cv11', 'ss01';
-  background-image:
-    radial-gradient(52rem 26rem at -10% -10%, rgb(20 184 134 / 0.10), transparent 60%),
-    radial-gradient(44rem 24rem at 110% -5%, rgb(56 189 248 / 0.10), transparent 60%);
-  background-attachment: fixed;
+  font-size: 14px;
 }
 
-:root.dark body {
-  background-image:
-    radial-gradient(52rem 26rem at -10% -10%, rgb(20 184 134 / 0.10), transparent 60%),
-    radial-gradient(44rem 24rem at 110% -5%, rgb(56 189 248 / 0.07), transparent 60%);
+/* A flat light-grey canvas under white cards; the frame around it (top bar, menu) is near-black. */
+body {
+  @apply bg-[#f1f1f1] font-sans text-ink-800 antialiased dark:bg-[#141414] dark:text-ink-100;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
 @layer components {
-  /* The card every page is built from: white and borderless on the light canvas, a lifted pane on the dark one. */
+  /* The card every page is built from: white, 12px corners, a hairline edge and a short shadow underneath. */
   .surface {
-    @apply rounded-[22px] bg-white shadow-card ring-1 ring-ink-950/[0.04] dark:bg-white/[0.04] dark:shadow-none dark:ring-white/[0.07];
+    @apply rounded-xl bg-white shadow-card dark:bg-[#202020] dark:shadow-none dark:ring-1 dark:ring-white/[0.07];
   }
   /* The page itself sits on the canvas; the class stays for pages that used it. */
   .pane {
@@ -37,24 +33,34 @@ body {
     @apply text-ink-500 dark:text-ink-400;
   }
   .kbd {
-    @apply rounded-md border border-ink-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-ink-500 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-ink-400;
+    @apply rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-white/60;
   }
-  /* Round white buttons of the header and cards. */
+  /* Small square buttons on the canvas and in cards. */
   .icon-btn {
-    @apply grid h-10 w-10 place-items-center rounded-full bg-white text-ink-600 shadow-sm ring-1 ring-ink-950/[0.05] transition-colors hover:text-ink-950 hover:ring-ink-950/10 dark:bg-white/[0.06] dark:text-ink-300 dark:ring-white/10 dark:hover:text-white;
+    @apply grid h-8 w-8 place-items-center rounded-lg bg-white text-ink-600 shadow-card transition-colors hover:bg-ink-50 hover:text-ink-950 dark:bg-white/[0.06] dark:text-ink-300 dark:shadow-none dark:ring-1 dark:ring-white/10 dark:hover:text-white;
   }
-  /* A small rounded label: a trend, a state, a count. */
+  /* The same buttons on the dark top bar. */
+  .bar-btn {
+    @apply grid h-8 w-8 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white;
+  }
+  /* A status badge: a state, a trend, a count. Square-ish with soft colour, like the labels on an order. */
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-medium tabular-nums;
   }
   .chip-up {
-    @apply bg-mint-50 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300;
+    @apply bg-[#cdfee1] text-[#0c5132] dark:bg-mint-500/15 dark:text-mint-300;
   }
   .chip-down {
-    @apply bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300;
+    @apply bg-[#fedad9] text-[#8e1f0b] dark:bg-rose-500/15 dark:text-rose-300;
+  }
+  .chip-warn {
+    @apply bg-[#ffeb78] text-[#4f4700] dark:bg-amber-400/15 dark:text-amber-300;
+  }
+  .chip-info {
+    @apply bg-[#e0f0ff] text-[#00527c] dark:bg-sky-400/15 dark:text-sky-300;
   }
   .chip-flat {
-    @apply bg-ink-100 text-ink-600 dark:bg-white/10 dark:text-ink-300;
+    @apply bg-ink-950/[0.06] text-ink-700 dark:bg-white/10 dark:text-ink-300;
   }
   /* Diagonal stripes: the "rest" of a bar chart, an empty slot, a skeleton without shimmer. */
   .hatch {

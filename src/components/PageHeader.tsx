@@ -1,36 +1,53 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronRightIcon, HomeIcon } from '@heroicons/react/20/solid'
+import type { MouseEvent, ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Breadcrumb } from 'gold-ui-kit'
+import { HomeIcon } from '@heroicons/react/20/solid'
 import { useT } from '../i18n'
-import { useCurrentPage } from './shell/menu'
+import { useCurrentPage, useMenu } from './shell/menu'
 
-/** The top of a page: where it sits in the menu, its title and description, and its main actions. */
+/**
+ * The top of a page: the trail to it (home › the menu group, which opens another page of the group › the page),
+ * its title with the page's icon, a description and its main actions.
+ */
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   const t = useT()
+  const navigate = useNavigate()
   const page = useCurrentPage()
+  const menu = useMenu()
+  const inner = page && page.path !== '/'
+  const group = inner ? menu.find((g) => g.group === page.group) : undefined
+  const first = group?.items.find((n) => n.path !== page?.path)?.path
+  const items = inner
+    ? [
+        {
+          text: (
+            <span className="inline-flex items-center gap-1">
+              <HomeIcon className="h-3.5 w-3.5" />
+              {t('shell.home')}
+            </span>
+          ),
+          link: '/'
+        },
+        { text: t(`nav.group.${page.group}`), link: first },
+        { text: title }
+      ]
+    : []
+  // The kit's breadcrumb renders plain links: in-app ones go through the router instead of reloading the page.
+  const follow = (e: MouseEvent) => {
+    const href = (e.target as HTMLElement).closest('a')?.getAttribute('href')
+    if (!href?.startsWith('/') || e.metaKey || e.ctrlKey || e.shiftKey) return
+    e.preventDefault()
+    navigate(href)
+  }
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex min-w-0 items-start gap-4">
-        {page && page.path !== '/' && (
-          <span className="relative hidden h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-ink-950 text-mint-400 shadow-lg shadow-ink-950/20 ring-1 ring-inset ring-white/10 sm:grid">
-            <span className="mesh absolute inset-0 opacity-80" />
-            <page.icon className="relative h-6 w-6" />
-          </span>
-        )}
-        <div className="min-w-0">
-          {page && page.path !== '/' && (
-            <nav className="mb-1.5 flex items-center gap-1 text-xs font-medium text-slate-400" aria-label="breadcrumb">
-              <Link to="/" className="flex items-center gap-1 hover:text-ink-700 dark:hover:text-white">
-                <HomeIcon className="h-3.5 w-3.5" />
-                {t('shell.home')}
-              </Link>
-              <ChevronRightIcon className="h-3.5 w-3.5" />
-              <span>{t(`nav.group.${page.group}`)}</span>
-            </nav>
-          )}
-          <h1 className="truncate text-[26px] font-bold leading-tight tracking-tight text-ink-950 dark:text-white">{title}</h1>
-          {description && <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">{description}</p>}
-        </div>
+    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0">
+        {inner && <Breadcrumb items={items} variant="filled" onClickCapture={follow} className="-ml-1 mb-1 text-xs font-medium" data-testid="breadcrumb" />}
+        <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold leading-tight tracking-tight text-ink-950 dark:text-white">
+          {inner && <page.icon className="h-5 w-5 shrink-0 text-ink-500 dark:text-ink-400" />}
+          <span className="truncate">{title}</span>
+        </h1>
+        {description && <p className="mt-1 max-w-2xl text-[13px] text-ink-500 dark:text-ink-400">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
